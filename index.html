@@ -94,6 +94,27 @@ nav.mainnav a:hover{background:var(--surface2)}
 .hero-facts{display:flex;flex-wrap:wrap;gap:.6rem 1.6rem;margin-top:2rem;font-weight:700;font-size:.95rem;color:#efe9d4}
 .hero-facts span::before{content:"●";color:var(--saffron);margin-right:.5rem;font-size:.7rem;vertical-align:2px}
 
+/* Bloc dynamique — Où nous trouver aujourd'hui */
+.today-block{padding:1.6rem 0 .2rem}
+.today-card{position:relative;display:flex;gap:1.1rem;align-items:flex-start;background:var(--surface);
+ border:2px solid var(--olive);border-radius:28px 36px 26px 38px/38px 26px 36px 28px;
+ padding:1.35rem 1.5rem;box-shadow:0 12px 28px rgba(49,69,26,.13),inset 0 2px 0 rgba(255,255,255,.4)}
+.today-icon{flex:none;width:58px;height:58px;border-radius:48% 52% 55% 45%/58% 56% 44% 42%;
+ background:linear-gradient(160deg,#6d8f3a,#4c6428);display:grid;place-items:center;
+ box-shadow:inset 0 -6px 0 rgba(0,0,0,.14),inset 3px 4px 0 rgba(255,255,255,.22)}
+.today-icon svg{width:30px;height:30px;stroke:#fbf7ea;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.today-content{flex:1;min-width:0}
+.today-content h2{font-size:clamp(1.55rem,4vw,2.05rem);color:var(--olive-deep);margin:0 0 .3rem}
+.today-date{margin:0 0 .45rem;color:var(--muted);font-weight:700;font-size:.92rem}
+.today-text{margin:0;font-size:clamp(1.08rem,2.6vw,1.28rem);font-weight:800;line-height:1.4;color:var(--ink)}
+.today-link{display:inline-flex;align-items:center;gap:.4rem;margin-top:.85rem;background:var(--saffron);color:#3a2a05;
+ font-weight:900;text-decoration:none;border-radius:999px;padding:.7rem 1.25rem;min-height:48px;
+ box-shadow:0 4px 0 rgba(10,16,4,.22),inset 0 2px 0 rgba(255,255,255,.35)}
+.today-link:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(10,16,4,.22)}
+.today-badge{flex:none;background:var(--olive);color:var(--on-olive);font-weight:900;font-size:.82rem;
+ letter-spacing:.04em;border-radius:999px;padding:.45rem .85rem;white-space:nowrap;margin-top:.2rem}
+@media(max-width:640px){.today-card{flex-wrap:wrap;padding:1.2rem 1.15rem}.today-badge{order:-1;margin-left:auto}.today-icon{width:50px;height:50px}}
+
 /* Décor pâte à modeler dans les fonds verts : olives, poivron, ail, citron, lavande */
 .clay-decor{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
 .clay-decor .ci{position:absolute;display:block;filter:drop-shadow(0 4px 5px rgba(10,16,4,.30))}
@@ -436,6 +457,21 @@ form.order h3{font-size:1.4rem}
    </figure>
   </div>
 </div>
+
+<section class="today-block" aria-labelledby="today-title">
+  <div class="wrap">
+    <div class="today-card">
+      <span class="today-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11Z"/><circle cx="12" cy="10" r="2.8"/></svg></span>
+      <div class="today-content">
+        <h2 id="today-title">Où nous trouver aujourd'hui</h2>
+        <p class="today-date" id="todayMarketDate"></p>
+        <p class="today-text" id="todayMarketText">Chargement du marché du jour…</p>
+        <a class="today-link" href="#marches">Voir tous nos marchés</a>
+      </div>
+      <span class="today-badge" id="todayMarketBadge"></span>
+    </div>
+  </div>
+</section>
 
 <main>
   <div class="wrap steps" aria-label="Comment ça marche">
@@ -1368,6 +1404,90 @@ document.getElementById("removePromo").addEventListener("click", function(){
 
 renderGrid();
 renderCart();
+</script>
+<script>
+(function(){
+  var textEl = document.getElementById("todayMarketText");
+  if (!textEl) return;
+  var dateEl = document.getElementById("todayMarketDate");
+  var badgeEl = document.getElementById("todayMarketBadge");
+  var DAY_NAMES = ["dimanche","lundi","mardi","mercredi","jeudi","vendredi","samedi"];
+  var DAY_CAP = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+  var MONTHS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+  function isSummer(m){ return m === 7 || m === 8; }
+  function marketFor(y, m, d, wd){
+    if (y === 2026 && m === 12 && d === 25) return null;
+    if (isSummer(m)){
+      if (wd === 1) return {city:"Gérardmer", period:"soir", start:15.5, end:23, endLabel:"23h"};
+      if (wd === 2) return {city:"Xonrupt-Longemer", period:"soir", start:15.5, end:23, endLabel:"23h"};
+      if (wd === 3) return {city:"Bruyères", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+      if (wd === 4) return {city:"Gérardmer", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+      if (wd === 5) return {city:"Saint-Dié-des-Vosges", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+      if (wd === 6) return {city:"Gérardmer", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+      if (wd === 0) return {city:"La Bresse", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+      return null;
+    }
+    if (wd === 4) return {city:"Gérardmer", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+    if (wd === 5) return {city:"Saint-Dié-des-Vosges", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+    if (wd === 6) return {city:"Gérardmer", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+    if (wd === 0) return {city:"La Bresse", period:"matin", start:7.5, end:12.5, endLabel:"12h30"};
+    return null;
+  }
+  function parisParts(){
+    var fmt = new Intl.DateTimeFormat("fr-FR", {timeZone:"Europe/Paris", year:"numeric", month:"2-digit", day:"2-digit", hour:"2-digit", minute:"2-digit", hourCycle:"h23", weekday:"long"});
+    var parts = fmt.formatToParts(new Date());
+    var o = {};
+    for (var i = 0; i < parts.length; i++) o[parts[i].type] = parts[i].value;
+    var map = {dimanche:0, lundi:1, mardi:2, mercredi:3, jeudi:4, vendredi:5, samedi:6};
+    var wd = map[String(o.weekday || "").toLowerCase()];
+    var y = parseInt(o.year, 10), m = parseInt(o.month, 10), d = parseInt(o.day, 10);
+    if (typeof wd !== "number" || isNaN(wd)) wd = new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+    return {year:y, month:m, day:d, hour:parseInt(o.hour, 10) % 24, minute:parseInt(o.minute, 10), weekday:wd};
+  }
+  function nextRdv(p){
+    for (var off = 1; off <= 7; off++){
+      var dt = new Date(Date.UTC(p.year, p.month - 1, p.day + off));
+      var mk = marketFor(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate(), dt.getUTCDay());
+      if (mk) return DAY_NAMES[dt.getUTCDay()] + " à " + mk.city;
+    }
+    return "";
+  }
+  function render(){
+    var p = parisParts();
+    var t = p.hour + p.minute / 60;
+    if (dateEl) dateEl.textContent = DAY_CAP[p.weekday] + " " + p.day + " " + MONTHS[p.month - 1] + " " + p.year + " — heure de Paris";
+    var next = nextRdv(p);
+    var msg = "", badge = "";
+    var isException = (p.year === 2026 && p.month === 12 && p.day === 25);
+    if (isException){
+      msg = "Le marché de Saint-Dié-des-Vosges est exceptionnellement annulé ce vendredi 25 décembre — prochain rendez-vous : " + next;
+      badge = "Annulé";
+    } else {
+      var today = marketFor(p.year, p.month, p.day, p.weekday);
+      if (today){
+        if (t < today.start){
+          msg = today.period === "soir"
+            ? "Aujourd'hui : retrouvez-nous au marché de " + today.city + ", ce soir à partir de 15h30"
+            : "Aujourd'hui : retrouvez-nous au marché de " + today.city + ", de 7h30 à 12h30";
+          badge = "Aujourd'hui";
+        } else if (t < today.end){
+          msg = "Nous sommes en ce moment au marché de " + today.city + ", jusqu'à " + today.endLabel;
+          badge = "En ce moment";
+        } else {
+          msg = "Le marché de " + today.city + " est terminé pour aujourd'hui — prochain rendez-vous : " + next;
+          badge = "Terminé";
+        }
+      } else {
+        msg = "Pas de marché aujourd'hui — prochain rendez-vous : " + next;
+        badge = "Prochain rendez-vous";
+      }
+    }
+    textEl.textContent = msg;
+    if (badgeEl) badgeEl.textContent = badge;
+  }
+  render();
+  setInterval(render, 60000);
+})();
 </script>
 </body>
 </html>
